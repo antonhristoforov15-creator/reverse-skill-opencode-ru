@@ -1,0 +1,4 @@
+*.md text eol=lf
+LICENSE text eol=lf
+*.patch -text
+*.zip binary
