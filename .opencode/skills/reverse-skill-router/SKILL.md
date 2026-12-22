@@ -43,3 +43,48 @@ license: MIT
 - Отмечай источник, сборку, модуль и систему координат. Файловое смещение, RVA, предпочтительный и фактический VA различаются. Для PE `runtime VA = фактическая база этой загрузки + RVA`. Ноль — значение; неизвестное помечай явно. Не переноси вывод между сборками по совпадению имени.
 - Для спорного вывода сверь `F-… → E-…` с данными. Скриншот того же лога — один источник. `supersedes` заменяет наблюдение; `superseded by F-…` описывает объединение в вывод. Сохраняй историю. При конфликте актуальных источников укажи оба значения и оставь статус `candidate`. Структурный `PASS` не подтверждает независимость источников.
 - Отвечай в порядке: **установлено → основание → неизвестно → следующая проверка**. Не придумывай ID, результаты запусков, версии или пути. Точный формат ответа пользователя имеет приоритет.
+
+## 5. Routing procedure
+
+Extract four fields before choosing a module:
+
+1. **Object:** file, binary, APK, PCAP, API, site, case, or text.
+2. **Operation:** inspect, compare, debug, decompile, verify, reproduce, or write code.
+3. **Boundary:** static analysis, runtime, network, evidence, package, or documentation.
+4. **Deliverable:** module name, command, report, patch, fix, or explanation.
+
+Apply these rules in order:
+
+- If the request already belongs to one specialist, skip this router.
+- Choose `case-review` for read-only Evidence ? Finding ? Path review.
+- Choose `binary-diff` when two binary revisions or symbol migration are involved.
+- Choose `protocol-reverse` or `traffic-analysis-pcap` when PCAP or wire behavior is the primary input.
+- Choose the mobile reverse module when the primary input is an APK or IPA.
+- Choose `reverse-engineering` for general PE, ELF, or Mach-O triage.
+- If multiple choices remain, follow `routing.json` and its priority order. Do not invent a new priority.
+
+## 6. Response contract
+
+For a routing-only request, answer in this form:
+
+```text
+Module: <one identifier>
+Decisive signal: <one fact from the request>
+Next input: <file, directory, revision, or command if already provided>
+```
+
+For a request that also asks for work, name the selected module first and then provide the result. Never replace missing input with invented analysis. State the exact missing item, such as ?the second revision is missing for binary diff? or ?no case directory was supplied?.
+
+Use `low confidence` only when the request supports a weak match. Name one alternative route in that case; do not list several modules when one is sufficiently supported.
+
+## 7. Routing examples
+
+| Request | Module | Decisive signal |
+|---|---|---|
+| Compare functions in an old and a new DLL | `binary-diff` | Two binary revisions are named. |
+| Check whether a Finding is linked to Evidence and Path | `case-review` | The object is an evidence chain. |
+| Reconstruct packet structure from a PCAP | `protocol-reverse` | The primary input is a network capture. |
+| Triage an unknown ELF and identify protections | `reverse-engineering` | The request is general binary triage. |
+| Write a Python script for JSON processing | no router | This is ordinary programming. |
+
+Do not replace a decision with a list of five possible modules. If the input is incomplete, choose the narrowest supported route and state the missing input.

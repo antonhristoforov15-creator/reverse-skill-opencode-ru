@@ -87,7 +87,7 @@ python -B scripts/verify_package.py
 python -B -m unittest discover -s tests -v
 ```
 
-SHA-256 текущего `reverse-skill.zip`: `b53a4ab05ef8c4242f04163b91ad01a575363d7a366f7c5803a99e45fed53cc5`.
+SHA-256 текущего `reverse-skill.zip`: `d06ac2829d9ea4fbe8c1ff2e97e8e0116b950bcdae72bd51d5b21411116e02f3`.
 
 ## Происхождение и обратная связь
 
