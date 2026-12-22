@@ -1,65 +1,89 @@
 # reverse-skill · OpenCode RU
 
-Два русскоязычных адаптера OpenCode и патч для [zhaoxuya520/reverse-skill](https://github.com/zhaoxuya520/reverse-skill). Это независимое дополнение к проекту. Оно помогает выбрать модуль, проверить выводы по исходным записям и отделить данные одной сборки от другой.
+Проектный пакет для OpenCode: русскоязычный маршрутизатор `reverse-skill` и read-only проверка цепочки Evidence → Finding → Path. Пакет дополняет [zhaoxuya520/reverse-skill](https://github.com/zhaoxuya520/reverse-skill) и не заменяет его исходники.
 
-**[Скачать обновление](https://github.com/antonhristoforov15-creator/reverse-skill-opencode-ru/raw/refs/heads/main/reverse-skill.zip)** · [Патч](./reverse-skill.patch) · [Исходная ревизия](https://github.com/zhaoxuya520/reverse-skill/tree/b972ad0e90f26d8f044828f004da22a4a585da12) · [Лицензия MIT](./LICENSE)
+**[Скачать пакет](https://github.com/antonhristoforov15-creator/reverse-skill-opencode-ru/raw/refs/heads/main/reverse-skill.zip)** · [Инструкция в архиве](./reverse-skill-update.ru.md) · [Патч](./reverse-skill.patch) · [Исходная ревизия](https://github.com/zhaoxuya520/reverse-skill/tree/b972ad0e90f26d8f044828f004da22a4a585da12) · [Лицензия MIT](./LICENSE)
+
+## Что входит
+
+| Файл | Назначение |
+|---|---|
+| `.opencode/skills/reverse-skill-router/SKILL.md` | Выбирает один профиль reverse-skill, когда задача пересекает несколько областей. |
+| `.opencode/skills/case-review/SKILL.md` | Проверяет готовый фрагмент или кейс без изменения исходных доказательств. |
+| `reverse-skill.patch` | Обновляет закреплённую ревизию исходного проекта. |
+| `reverse-skill-update.ru.md` | Пошаговая инструкция для переноса пакета. |
+| `scripts/verify_package.py` | Проверяет метаданные, состав ZIP и совпадение файлов. |
 
 ## Установка
 
-1. Создайте пустую папку проекта. Распакуйте в неё `reverse-skill.zip`, сохранив скрытую папку `.opencode/`. Архив содержит оба `SKILL.md`, патч, инструкцию и лицензию. Для разбора текстовых фрагментов достаточно адаптеров.
-2. Для полной версии с проверкой каталога кейса получите исходники в подкаталог `reverse-skill` и примените патч. Команды выполняются из папки проекта. Нужен Git.
+### Только русскоязычные адаптеры
 
-   ```powershell
-   git clone https://github.com/zhaoxuya520/reverse-skill.git reverse-skill
-   git -C reverse-skill checkout --detach b972ad0e90f26d8f044828f004da22a4a585da12
-   git -C reverse-skill apply --check ../reverse-skill.patch
-   git -C reverse-skill apply ../reverse-skill.patch
-   ```
+1. Скачайте `reverse-skill.zip` и распакуйте его в корень проекта. Скрытая папка `.opencode/` должна сохраниться.
+2. Откройте этот корень в OpenCode. Для разбора готового текста достаточно адаптеров; исходники reverse-skill не требуются.
+3. Вызовите нужный профиль, например `@reverse-skill-router` или `@case-review`.
 
-   Выполняйте последнюю команду только после успешной проверки. Если уже есть изменённая копия исходников, используйте отдельную папку.
-3. Откройте в OpenCode папку, где лежат `.opencode/` и `reverse-skill/`. Адаптеры действуют в пределах проекта. [Как OpenCode выбирает версию скилла](https://opencode.ai/docs/skills/).
+### Адаптеры вместе с исходниками reverse-skill
+
+Команды ниже выполняются из родительского каталога. Патч рассчитан на ревизию `b972ad0e90f26d8f044828f004da22a4a585da12`.
+
+```powershell
+git clone https://github.com/zhaoxuya520/reverse-skill.git reverse-skill
+git -C reverse-skill checkout --detach b972ad0e90f26d8f044828f004da22a4a585da12
+git -C reverse-skill apply --check ..\reverse-skill.patch
+git -C reverse-skill apply ..\reverse-skill.patch
+```
+
+Применяйте последнюю команду только после успешного `apply --check`. Не накладывайте патч на рабочую копию с незаписанными изменениями.
+
+Подробная инструкция с проверкой версии находится в [reverse-skill-update.ru.md](./reverse-skill-update.ru.md). Правила поиска и приоритета скиллов описаны в [документации OpenCode](https://opencode.ai/docs/skills/).
 
 ## Примеры
 
-**Выбор модуля**
+### Выбор модуля
 
-> @reverse-skill-router Какой модуль выбрать, чтобы составить отчёт из готовых заметок IDA об APK? Сам файл не открывай.
+> `@reverse-skill-router` Какой модуль выбрать, чтобы составить отчёт из готовых заметок IDA об APK? Сам файл не открывай.
 
-Ожидаемый модуль — `docs-generator`: исходные заметки уже есть, нужна редактура.
+Ожидаемый результат — `docs-generator`: исходные заметки уже есть, нужна редактура. Запуск анализатора для этого запроса не нужен.
 
-**Проверка доказательств**
+### Проверка доказательств
 
-> @case-review E-002 исправляет E-001. У F-003 указан статус validated и единственная ссылка E-001. Можно считать вывод подтверждённым? Даны только эти строки.
+> `@case-review` E-002 исправляет E-001. У F-003 указан статус validated и единственная ссылка E-001. Можно считать вывод подтверждённым? Даны только эти строки.
 
-Основание F-003 устарело. Чтобы оценить вывод заново, нужно прочитать E-002. Обновлённый валидатор отмечает такой случай кодом `finding.superseded_evidence`.
+Нет. Основание F-003 устарело; для нового вердикта нужно прочитать E-002. Проверка отрывка должна явно отметить `finding.superseded_evidence`, а не превращать структурный `PASS` в доказательство истинности вывода.
 
 ## Что проверяет патч
 
-- Русские запросы на подготовку документа, построение диаграммы и проверку источников.
-- Циклы в истории исправлений, дубли полей, ссылки на отсутствующие записи и подтверждённые выводы, у которых остались только заменённые источники.
-- Отличие исправления наблюдения (`supersedes: E-001`) от объединения записей в вывод (`superseded by F-001`). Цитаты из логов с отступом не считаются метаданными.
+- Русские формулировки для подготовки документа, построения диаграммы и проверки источников.
+- Циклы в истории исправлений, дубли полей, ссылки на отсутствующие записи и выводы, оставшиеся только на заменённых источниках.
+- Разницу между исправлением наблюдения (`supersedes: E-001`) и объединением записей в вывод (`superseded by F-001`). Цитаты из логов с отступом не считаются метаданными.
 
-Проверка структуры не доказывает, что источники независимы или что вывод верен. Для проверки хешей нужны локальные файлы и записанные контрольные суммы.
+Структурная проверка не доказывает независимость источников и истинность вывода. Для хешей нужны локальные файлы и зафиксированные контрольные суммы.
 
-## Воспроизведение проверок
+## Проверка пакета
 
-Из подкаталога `reverse-skill/` после применения патча. Требуется Python 3.9+; для второй команды — Windows PowerShell. Тесты создают временные файлы.
+Из корня этого репозитория:
 
 ```powershell
-python -B -m unittest discover -s skills/case-review/tests -v
-powershell -NoProfile -ExecutionPolicy Bypass -File skills/scripts/test-routing.ps1
+python -B scripts/verify_package.py
 ```
 
-На Windows с Python 3.12.7 пройдены **34 теста Python** и **245 сценариев маршрутизации**. Сохранены 221 исходный сценарий, добавлены 24 русскоязычных. Эти результаты относятся к указанной ревизии с патчем.
+Команда проверяет frontmatter обоих скиллов, ссылки и хеш архива в README, точный состав ZIP и байтовое совпадение файлов с исходниками. Если рядом есть чистая копия upstream, дополнительно проверьте применимость патча:
 
-SHA-256 архива `reverse-skill.zip`:
-
-```text
-5f0c555dcc7ce5745ba07763c3db2dab037550a63131569997a47f46f3f98ff0
+```powershell
+python -B scripts/verify_package.py --source C:\path\to\reverse-skill
 ```
+
+После изменения содержимого архива пересоберите его и снова запустите проверку:
+
+```powershell
+python -B scripts/build_package.py
+python -B scripts/verify_package.py
+```
+
+SHA-256 текущего `reverse-skill.zip`: `c4d5357bee6605cd752757ab64a606ee233d1f1fe5ba0928a593d0ade42d2cfc`.
 
 ## Происхождение и обратная связь
 
-Исходный проект — [reverse-skill](https://github.com/zhaoxuya520/reverse-skill), © 2026 zhaoxuya520, [MIT](./LICENSE). Здесь распространяется обновление, а не полная копия исходного пакета. Внешние инструменты не входят в архив.
+Исходный проект — [reverse-skill](https://github.com/zhaoxuya520/reverse-skill), © 2026 zhaoxuya520, [MIT](./LICENSE). Этот репозиторий распространяет адаптеры и обновление, а не полную копию исходного пакета. Внешние инструменты, образцы и исполняемые файлы в архив не входят.
 
-Для вопросов по обновлению используйте [Issues](https://github.com/antonhristoforov15-creator/reverse-skill-opencode-ru/issues). [Как сообщить о проблеме](./SECURITY.md).
+Для вопросов используйте [Issues](https://github.com/antonhristoforov15-creator/reverse-skill-opencode-ru/issues). [Как сообщить о проблеме](./SECURITY.md).

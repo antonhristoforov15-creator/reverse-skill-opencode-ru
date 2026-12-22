@@ -1,0 +1,27 @@
+name: Verify package
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Verify package
+        run: python -B scripts/verify_package.py
+      - name: Verify upstream patch
+        shell: bash
+        run: |
+          git clone https://github.com/zhaoxuya520/reverse-skill.git upstream
+          git -C upstream checkout --detach b972ad0e90f26d8f044828f004da22a4a585da12
+          python -B scripts/verify_package.py --source upstream
