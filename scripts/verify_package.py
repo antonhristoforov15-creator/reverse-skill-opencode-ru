@@ -10,6 +10,8 @@ import subprocess
 import sys
 import zipfile
 from pathlib import Path, PurePosixPath
+from pathlib import PureWindowsPath
+from urllib.parse import unquote
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,7 +28,11 @@ SKILL_METADATA = {
     ".opencode/skills/case-review/SKILL.md": "case-review",
     ".opencode/skills/reverse-skill-router/SKILL.md": "reverse-skill-router",
 }
-MARKDOWN_LINK = re.compile(r"\]\(([^)]+)\)")
+MARKDOWN_LINK = re.compile(
+    r"!?\[[^\]]*\]\(\s*(?:<([^>]+)>|([^\s)]+))"
+    r"(?:\s+(?:\"[^\"]*\"|'[^']*'|\([^)]*\)))?\s*\)"
+)
+URI_SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
 
 
 class VerificationError(Exception):
@@ -79,9 +85,10 @@ def verify_documents() -> None:
     if "scripts/verify_package.py" not in readme:
         raise VerificationError("README.md does not document the package verifier")
     for document_name, document in (("README.md", readme), ("reverse-skill-update.ru.md", update)):
-        for target in MARKDOWN_LINK.findall(document):
-            target = target.split("#", 1)[0].strip()
-            if not target or target.startswith(("http://", "https://", "mailto:", "#")):
+        for angle_target, plain_target in MARKDOWN_LINK.findall(document):
+            target = unquote(angle_target or plain_target)
+            target = target.split("#", 1)[0].split("?", 1)[0].strip()
+            if not target or target.startswith("#") or URI_SCHEME.match(target):
                 continue
             linked_path = (ROOT / target).resolve()
             try:
@@ -113,8 +120,17 @@ def verify_archive() -> None:
             if len(names) != len(set(names)):
                 raise VerificationError("reverse-skill.zip contains duplicate entries")
             for name in names:
-                path = PurePosixPath(name)
-                if path.is_absolute() or ".." in path.parts:
+                posix_path = PurePosixPath(name)
+                windows_path = PureWindowsPath(name.replace("/", "\\"))
+                if (
+                    not name
+                    or posix_path.is_absolute()
+                    or windows_path.is_absolute()
+                    or windows_path.root
+                    or windows_path.drive
+                    or ".." in posix_path.parts
+                    or ".." in windows_path.parts
+                ):
                     raise VerificationError(f"reverse-skill.zip contains an unsafe path: {name}")
             if set(names) != expected_names:
                 missing = sorted(expected_names - set(names))
@@ -150,6 +166,19 @@ def verify_source(source: Path) -> None:
     if actual_head != UPSTREAM_COMMIT:
         raise VerificationError(
             f"upstream HEAD is {actual_head}; expected {UPSTREAM_COMMIT}"
+        )
+    status = subprocess.run(
+        ["git", "-C", str(source), "status", "--porcelain=v1", "--untracked-files=all"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if status.returncode != 0:
+        raise VerificationError(f"cannot inspect upstream worktree: {status.stderr.strip()}")
+    if status.stdout:
+        raise VerificationError(
+            "upstream source is not clean; commit or remove working-tree changes before "
+            "applying the patch"
         )
     check = subprocess.run(
         ["git", "-C", str(source), "apply", "--check", str(ROOT / "reverse-skill.patch")],

@@ -9,6 +9,7 @@ import re
 import tempfile
 import zipfile
 from pathlib import Path
+from typing import Optional
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -41,7 +42,15 @@ def build() -> str:
     if missing:
         raise FileNotFoundError("Missing package files: " + ", ".join(missing))
 
-    temporary_path: str | None = None
+    # Validate the README before replacing the archive so a malformed or
+    # hand-edited hash cannot leave the working tree with a new, unadvertised
+    # artifact.
+    readme = ROOT / "README.md"
+    readme_text = readme.read_text(encoding="utf-8")
+    if len(ARCHIVE_HASH.findall(readme_text)) != 1:
+        raise ValueError("README.md must contain exactly one current archive hash")
+
+    temporary_path: Optional[str] = None
     try:
         with tempfile.NamedTemporaryFile(
             prefix="reverse-skill-", suffix=".zip", dir=ROOT, delete=False

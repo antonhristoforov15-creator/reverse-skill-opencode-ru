@@ -10,18 +10,36 @@ permissions:
 jobs:
   package:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.x"
-      - name: Verify package
-        run: python -B scripts/verify_package.py
+          python-version: "3.9"
+      - name: Rebuild and verify package
+        run: |
+          python -B scripts/build_package.py
+          python -B scripts/verify_package.py
+          git diff --exit-code -- README.md reverse-skill.zip
+      - name: Verify deterministic rebuild
+        run: |
+          before=$(sha256sum reverse-skill.zip | cut -d ' ' -f 1)
+          python -B scripts/build_package.py
+          after=$(sha256sum reverse-skill.zip | cut -d ' ' -f 1)
+          test "$before" = "$after"
+          python -B scripts/verify_package.py
       - name: Verify upstream patch
         shell: bash
         run: |
-          git clone https://github.com/zhaoxuya520/reverse-skill.git upstream
-          git -C upstream checkout --detach b972ad0e90f26d8f044828f004da22a4a585da12
-          python -B scripts/verify_package.py --source upstream
+          git clone https://github.com/zhaoxuya520/reverse-skill.git "$RUNNER_TEMP/reverse-skill-upstream"
+          git -C "$RUNNER_TEMP/reverse-skill-upstream" checkout --detach b972ad0e90f26d8f044828f004da22a4a585da12
+      - name: Run package regression tests
+        env:
+          REVERSE_SKILL_UPSTREAM: ${{ runner.temp }}/reverse-skill-upstream
+        run: python -B -m unittest discover -s tests -v
+      - name: Verify upstream patch
+        run: python -B scripts/verify_package.py --source "$RUNNER_TEMP/reverse-skill-upstream"

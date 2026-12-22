@@ -6,13 +6,19 @@
 
 ## Что входит
 
+Репозиторий содержит адаптеры, исходный патч, инструменты сборки и проверки:
+
 | Файл | Назначение |
 |---|---|
 | `.opencode/skills/reverse-skill-router/SKILL.md` | Выбирает один профиль reverse-skill, когда задача пересекает несколько областей. |
 | `.opencode/skills/case-review/SKILL.md` | Проверяет готовый фрагмент или кейс без изменения исходных доказательств. |
 | `reverse-skill.patch` | Обновляет закреплённую ревизию исходного проекта. |
 | `reverse-skill-update.ru.md` | Пошаговая инструкция для переноса пакета. |
+| `scripts/build_package.py` | Детерминированно собирает distribution ZIP и обновляет его SHA-256 в README. |
 | `scripts/verify_package.py` | Проверяет метаданные, состав ZIP и совпадение файлов. |
+| `tests/test_package.py` | Black-box регрессии для проверяющего скрипта. |
+
+Distribution ZIP содержит два `SKILL.md`, патч, инструкцию и лицензию. README, CI, скрипты и тесты остаются в Git-репозитории, потому что проверка сравнивает ZIP с исходными файлами репозитория.
 
 ## Установка
 
@@ -61,7 +67,7 @@ git -C reverse-skill apply ..\reverse-skill.patch
 
 ## Проверка пакета
 
-Из корня этого репозитория:
+Команды ниже запускаются из Git-клона этого репозитория, а не из распакованного distribution ZIP:
 
 ```powershell
 python -B scripts/verify_package.py
@@ -78,9 +84,10 @@ python -B scripts/verify_package.py --source C:\path\to\reverse-skill
 ```powershell
 python -B scripts/build_package.py
 python -B scripts/verify_package.py
+python -B -m unittest discover -s tests -v
 ```
 
-SHA-256 текущего `reverse-skill.zip`: `c4d5357bee6605cd752757ab64a606ee233d1f1fe5ba0928a593d0ade42d2cfc`.
+SHA-256 текущего `reverse-skill.zip`: `b53a4ab05ef8c4242f04163b91ad01a575363d7a366f7c5803a99e45fed53cc5`.
 
 ## Происхождение и обратная связь
 
