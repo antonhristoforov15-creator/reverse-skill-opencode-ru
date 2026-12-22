@@ -9,37 +9,65 @@ permissions:
 
 jobs:
   package:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            python: "3.9"
+          - os: windows-latest
+            python: "3.14"
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.9"
-      - name: Rebuild and verify package
+          python-version: ${{ matrix.python }}
+      - name: Verify committed package
+        run: python -B scripts/verify_package.py
+      - name: Run package regression tests
+        run: python -B -m unittest discover -s tests -v
+      - name: Require reproducible package
+        shell: bash
         run: |
           python -B scripts/build_package.py
           python -B scripts/verify_package.py
           git diff --exit-code -- README.md reverse-skill.zip
-      - name: Verify deterministic rebuild
-        run: |
-          before=$(sha256sum reverse-skill.zip | cut -d ' ' -f 1)
-          python -B scripts/build_package.py
-          after=$(sha256sum reverse-skill.zip | cut -d ' ' -f 1)
-          test "$before" = "$after"
-          python -B scripts/verify_package.py
-      - name: Verify upstream patch
-        shell: bash
-        run: |
-          git clone https://github.com/zhaoxuya520/reverse-skill.git "$RUNNER_TEMP/reverse-skill-upstream"
-          git -C "$RUNNER_TEMP/reverse-skill-upstream" checkout --detach b972ad0e90f26d8f044828f004da22a4a585da12
-      - name: Run package regression tests
+
+  upstream:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Check out pinned upstream (data only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: zhaoxuya520/reverse-skill
+          ref: b972ad0e90f26d8f044828f004da22a4a585da12
+          path: upstream
+          sparse-checkout: |
+            skills/case-review
+            skills/config
+            skills/ops
+            skills/tests
+          persist-credentials: false
+      - name: Check patch at the repository root and reject a nested path
         env:
-          REVERSE_SKILL_UPSTREAM: ${{ runner.temp }}/reverse-skill-upstream
-        run: python -B -m unittest discover -s tests -v
-      - name: Verify upstream patch
-        run: python -B scripts/verify_package.py --source "$RUNNER_TEMP/reverse-skill-upstream"
+          REVERSE_SKILL_UPSTREAM: upstream
+        run: python -B -m unittest discover -s tests -v -k test_source_option
+      - name: Compare the bundled validator with the patched source
+        run: |
+          git -C upstream apply ../reverse-skill.patch
+          cmp upstream/skills/case-review/scripts/review_case.py .opencode/skills/case-review/scripts/review_case.py

@@ -1,0 +1,2 @@
+# Preserve the bytes hashed by E-001 even when copied to another repository.
+example/evidence/startup.txt -text

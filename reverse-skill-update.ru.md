@@ -1,67 +1,72 @@
-# Обновление reverse-skill для OpenCode
+# Установка reverse-skill в OpenCode
 
-В архиве находятся два проектных адаптера OpenCode, патч для закреплённой ревизии `reverse-skill` и эта инструкция. Адаптеры работают в проекте, где лежит `.opencode/`; исходники reverse-skill нужны только для полного запуска валидатора кейсов.
+## Установка в проект
 
-## Быстрый старт
+Распакуйте архив в отдельную папку. Для первого запуска можно открыть её в OpenCode. Чтобы установить навыки в существующий проект, перенесите обе папки из `.opencode/skills/` в такой же каталог проекта. Копируйте их целиком, включая скрытые файлы. Должна получиться такая структура:
 
-1. Распакуйте `reverse-skill.zip` в корень проекта, сохранив скрытую папку `.opencode/`.
-2. Откройте этот корень в OpenCode.
-3. Используйте `@reverse-skill-router` для выбора одного модуля или `@case-review` для read-only проверки готовых Evidence → Finding → Path записей.
+```text
+.opencode/skills/
+├── case-review/
+│   ├── .gitattributes
+│   ├── SKILL.md
+│   ├── example/
+│   └── scripts/review_case.py
+└── reverse-skill-router/
+    └── SKILL.md
+```
 
-## Полная копия с исходниками
+Попробуйте в чате:
 
-Команды выполняются из родительского каталога. Патч рассчитан на ревизию `b972ad0e90f26d8f044828f004da22a4a585da12`:
+> @reverse-skill-router Нужна только схема вызовов по готовым заметкам из Ghidra. Какой модуль выбрать?
 
-```powershell
-git clone https://github.com/zhaoxuya520/reverse-skill.git reverse-skill
+Ожидается `diagram-generator`. Для проверки источников попробуйте другой запрос:
+
+> @case-review Есть журнал запуска и скриншот того же журнала. Это два независимых источника?
+
+Оба материала показывают одно наблюдение. Для такого разбора не нужны скрипты и отдельный клон.
+
+Если OpenCode подхватил другую версию, проверьте расположение `SKILL.md` и имя его папки. В OpenCode 2 идентификатор задаёт путь. Проектные навыки имеют приоритет над глобальными, но явная настройка `skills` может переопределить их. Подробнее в [документации OpenCode](https://opencode.ai/docs/skills/).
+
+## Проверка каталога без сети
+
+Нужен Python 3.9+ со стандартной библиотекой. В Linux и macOS команда может называться `python3`. Из каталога с `.opencode/` выполните:
+
+```sh
+python -I -B -X utf8 .opencode/skills/case-review/scripts/review_case.py ".opencode/skills/case-review/example" --strict --verify-hashes --format json
+```
+
+Ожидайте `PASS`, код 0, по одной записи Evidence, Finding и Path. В [наблюдении E-001](.opencode/skills/case-review/example/evidence/E-001.md) записана сумма журнала. Она не подтверждает, что запущен официальный выпуск программы, поэтому [F-001](.opencode/skills/case-review/example/report/version.md) остаётся `candidate`.
+
+Для своего отчёта замените второй путь на каталог, в котором лежат `scope.md`, `workitems.md`, `timeline.md`, `evidence/` и `report/`. Образец структуры есть в [учебном кейсе](.opencode/skills/case-review/example/scope.md). Проверку можно поручить и OpenCode:
+
+> @case-review Проверь каталог .opencode/skills/case-review/example в строгом режиме, сверь хеши и объясни, достаточно ли оснований для F-001.
+
+Без `--format json` скрипт выводит Markdown. Без `--verify-hashes` он проверяет структуру и формат контрольных сумм, но не сверяет байты файлов. При `content_hash: n/a` он пропустит файл даже с флагом.
+
+### Если результат другой
+
+| Что произошло | Что проверить |
+|---|---|
+| `WARN`, код 0 | Посмотрите `issues`. Без `--strict` предупреждения не меняют код выхода. С `--strict` они дают `FAIL` и код 1. |
+| `artifact.hash_mismatch` | Сравните исходный файл с копией. Даже замена LF на CRLF меняет SHA-256. Сохраните исходную запись с эталонной суммой. |
+| `finding.superseded_evidence` | Все ссылки подтверждённого вывода ведут к устаревшим записям. Сверьте вывод с содержимым исправлений. |
+
+## Проверка патча
+
+Этот шаг нужен только для сверки с исходным [reverse-skill](https://github.com/zhaoxuya520/reverse-skill). Скрипт в архиве уже содержит исправления. Из каталога с `reverse-skill.patch` получите файлы, затронутые патчем, в новый каталог `reverse-skill/`:
+
+```sh
+git clone --filter=blob:none --no-checkout https://github.com/zhaoxuya520/reverse-skill.git reverse-skill
+git -C reverse-skill sparse-checkout set --cone skills/case-review skills/config skills/ops skills/tests
 git -C reverse-skill checkout --detach b972ad0e90f26d8f044828f004da22a4a585da12
-git -C reverse-skill apply --check ..\reverse-skill.patch
+git -C reverse-skill status --short
+git -C reverse-skill apply --check ../reverse-skill.patch
 ```
 
-Проверьте вывод и только после успешного `apply --check` примените патч:
+Если `status --short` ничего не вывел и `apply --check` вернул код 0, патч можно применить один раз:
 
-```powershell
-git -C reverse-skill apply ..\reverse-skill.patch
+```sh
+git -C reverse-skill apply ../reverse-skill.patch
 ```
 
-Не применяйте патч повторно к уже изменённой копии. Если рабочее дерево не чистое, используйте отдельный каталог.
-
-## Примеры
-
-### Маршрутизация
-
-> `@reverse-skill-router` Составь короткий отчёт из заметки IDA об APK. Заметка: имя модуля core, версия неизвестна. Сам файл не открывай.
-
-Для этого запроса нужен `docs-generator`: редактируется уже предоставленная заметка, а анализатор запускать не требуется.
-
-### Проверка вывода
-
-> `@case-review` E-002 исправляет E-001. У F-003 указан статус validated и единственная ссылка E-001. Можно считать вывод подтверждённым? Даны только эти строки.
-
-Нет: E-001 заменена, поэтому нужно прочитать E-002. По одному отрывку можно зафиксировать причину и необходимый следующий материал, но нельзя подтвердить истинность вывода.
-
-## Ограничения
-
-- Пакет не содержит полную копию upstream, зависимости или сторонние исполняемые инструменты.
-- Разбор текста и проверка фрагмента не запускают команды из самого текста.
-- Проверка структуры не доказывает независимость источников. Для проверки хешей нужны доступные локальные файлы и контрольные суммы.
-
-## Проверка Git-репозитория
-
-Следующие команды запускаются из Git-клона репозитория адаптеров. В distribution ZIP скрипты проверки намеренно не входят: они сравнивают архив с файлами клона.
-
-```powershell
-python -B scripts/verify_package.py
-```
-
-Регрессионные black-box тесты запускаются так:
-
-```powershell
-python -B -m unittest discover -s tests -v
-```
-
-Чтобы одновременно проверить применимость патча к чистой копии upstream:
-
-```powershell
-python -B scripts/verify_package.py --source C:\path\to\reverse-skill
-```
+При `patch does not apply` сверьте `git -C reverse-skill rev-parse HEAD` с ревизией выше. Команда `git -C reverse-skill apply --reverse --check ../reverse-skill.patch` проверит без записи, можно ли снять уже наложенный патч.
