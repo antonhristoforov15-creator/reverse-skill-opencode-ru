@@ -1,5 +1,11 @@
 # Установка reverse-skill в OpenCode
 
+<p align="center">
+  <img src="../docs/package-architecture.svg" alt="Структура пакета" width="720"/>
+</p>
+
+Русскоязычные адаптеры reverse-skill: `reverse-skill-router` (выбор модуля) и `case-review` (проверка Evidence → Finding → Path графа). Оба работают офлайн, без анализаторов и создания каталогов.
+
 ## Установка в проект
 
 Распакуйте архив в отдельную папку. Для первого запуска можно открыть её в OpenCode. Чтобы установить навыки в существующий проект, перенесите обе папки из `.opencode/skills/` в такой же каталог проекта. Копируйте их целиком, включая скрытые файлы. Должна получиться такая структура:
@@ -15,31 +21,46 @@
     └── SKILL.md
 ```
 
-Попробуйте в чате:
+## Проверка установки
+
+```powershell
+# Офлайн-проверка кейса (требует Python 3.9+)
+python -I -B -X utf8 .opencode/skills/case-review/scripts/review_case.py ".opencode/skills/case-review/example" --strict --verify-hashes --format json
+```
+
+Ожидайте `PASS`, код 0. В [наблюдении E-001](.opencode/skills/case-review/example/evidence/E-001.md) записана сумма журнала. Она не подтверждает происхождение сборки, поэтому [F-001](.opencode/skills/case-review/example/report/version.md) остаётся `candidate`.
+
+## Примеры запросов
+
+**Выбор модуля:**
 
 > @reverse-skill-router Нужна только схема вызовов по готовым заметкам из Ghidra. Какой модуль выбрать?
 
-Ожидается `diagram-generator`. Для проверки источников попробуйте другой запрос:
+Ожидается `diagram-generator`: нужен рисунок, факты уже собраны.
+
+**Проверка выводов:**
 
 > @case-review Есть журнал запуска и скриншот того же журнала. Это два независимых источника?
 
 Оба материала показывают одно наблюдение. Для такого разбора не нужны скрипты и отдельный клон.
 
-Если OpenCode подхватил другую версию, проверьте расположение `SKILL.md` и имя его папки. В OpenCode 2 идентификатор задаёт путь. Проектные навыки имеют приоритет над глобальными, но явная настройка `skills` может переопределить их. Подробнее в [документации OpenCode](https://opencode.ai/docs/skills/).
+> @case-review Проверь каталог `.opencode/skills/case-review/example` в строгом режиме, сверь хеши и объясни, достаточно ли оснований для F-001.
+
+Скрипт проверит Evidence → Finding → Path граф, хеши артефактов и выдаст вердикт.
+
+## Если OpenCode подхватил другую версию
+
+Проверьте расположение `SKILL.md` и имя его папки. В OpenCode 2 идентификатор задаёт путь. Проектные навыки имеют приоритет над глобальными, но явная настройка `skills` может переопределить их. Подробнее в [документации OpenCode](https://opencode.ai/docs/skills/).
 
 ## Проверка каталога без сети
 
 Нужен Python 3.9+ со стандартной библиотекой. В Linux и macOS команда может называться `python3`. Из каталога с `.opencode/` выполните:
 
 ```sh
-python -I -B -X utf8 .opencode/skills/case-review/scripts/review_case.py ".opencode/skills/case-review/example" --strict --verify-hashes --format json
+python -I -B -X utf8 .opencode/skills/case-review/scripts/review_case.py "<путь/к/case>" --strict --verify-hashes --format json
 ```
 
-Ожидайте `PASS`, код 0, по одной записи Evidence, Finding и Path. В [наблюдении E-001](.opencode/skills/case-review/example/evidence/E-001.md) записана сумма журнала. Она не подтверждает, что запущен официальный выпуск программы, поэтому [F-001](.opencode/skills/case-review/example/report/version.md) остаётся `candidate`.
-
-Для своего отчёта замените второй путь на каталог, в котором лежат `scope.md`, `workitems.md`, `timeline.md`, `evidence/` и `report/`. Образец структуры есть в [учебном кейсе](.opencode/skills/case-review/example/scope.md). Проверку можно поручить и OpenCode:
-
-> @case-review Проверь каталог .opencode/skills/case-review/example в строгом режиме, сверь хеши и объясни, достаточно ли оснований для F-001.
+Для своего отчёта замените `<путь/к/case>` на каталог, в котором лежат `scope.md`, `workitems.md`, `timeline.md`, `evidence/` и `report/`.
 
 Без `--format json` скрипт выводит Markdown. Без `--verify-hashes` он проверяет структуру и формат контрольных сумм, но не сверяет байты файлов. При `content_hash: n/a` он пропустит файл даже с флагом.
 
@@ -53,7 +74,7 @@ python -I -B -X utf8 .opencode/skills/case-review/scripts/review_case.py ".openc
 
 ## Проверка патча
 
-Этот шаг нужен только для сверки с исходным [reverse-skill](https://github.com/zhaoxuya520/reverse-skill). Скрипт в архиве уже содержит исправления. Из каталога с `reverse-skill.patch` получите файлы, затронутые патчем, в новый каталог `reverse-skill/`:
+Этот шаг нужен только для сверки с исходным [reverse-skill](https://github.com/zhaoxuya520/reverse-skill). Скрипт в архиве уже содержит исправления.
 
 ```sh
 git clone --filter=blob:none --no-checkout https://github.com/zhaoxuya520/reverse-skill.git reverse-skill

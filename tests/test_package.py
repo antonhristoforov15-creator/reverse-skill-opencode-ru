@@ -34,7 +34,7 @@ class PackageVerifierTests(unittest.TestCase):
         temporary = Path(tempfile.mkdtemp(prefix="verify-package-"))
         self.addCleanup(shutil.rmtree, temporary, ignore_errors=True)
         package = temporary / "test package"
-        for directory in ("scripts", ".opencode/skills"):
+        for directory in ("scripts", ".opencode/skills", "docs"):
             shutil.copytree(ROOT / directory, package / directory)
         for name in ("LICENSE", "README.md", "SECURITY.md", "reverse-skill.zip",
                      "reverse-skill.patch", "reverse-skill-update.ru.md"):

@@ -29,6 +29,9 @@ PACKAGE_FILES = (
     f"{EXAMPLE}/evidence/E-001.md",
     f"{EXAMPLE}/evidence/startup.txt",
     f"{EXAMPLE}/report/version.md",
+    "docs/evidence-graph.svg",
+    "docs/supersession-chain.svg",
+    "docs/package-architecture.svg",
 )
 ARCHIVE_HASH = re.compile(r"SHA-256 текущего `reverse-skill\.zip`: `([0-9a-f]{64})`")
 MARKDOWN_LINK = re.compile(

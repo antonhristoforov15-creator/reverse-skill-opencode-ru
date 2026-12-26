@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="ui-monospace, 'Cascadia Code', 'Fira Code', monospace" font-size="12">
+  <defs>
+    <marker id="a1" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="a2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#16a34a"/>
+    </marker>
+    <marker id="a3" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#7c3aed"/>
+    </marker>
+    <filter id="sh" x="-2%" y="-2%" width="104%" height="104%">
+      <feDropShadow dx="1" dy="1" stdDeviation="1.2" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <rect width="760" height="380" fill="#fafafa" rx="6"/>
+
+  <text x="380" y="24" text-anchor="middle" font-size="14" font-weight="600" fill="#111">Структура пакета reverse-skill-opencode-ru</text>
+
+  <!-- ── USER LAYER ── -->
+  <text x="40" y="50" font-size="10" font-weight="600" fill="#555" letter-spacing="0.5">ПОЛЬЗОВАТЕЛЬ</text>
+  <line x1="40" y1="54" x2="720" y2="54" stroke="#ddd" stroke-width="1"/>
+
+  <rect x="40" y="62" width="200" height="52" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.2" filter="url(#sh)"/>
+  <text x="52" y="80" font-size="11" font-weight="600" fill="#1e40af">OpenCode CLI / Desktop</text>
+  <text x="52" y="96" font-size="9" fill="#555">Сканирует .opencode/skills/</text>
+
+  <text x="260" y="88" font-size="14" fill="#888">→</text>
+
+  <!-- ── SKILLS LAYER ── -->
+  <text x="40" y="140" font-size="10" font-weight="600" fill="#555" letter-spacing="0.5">НАВЫКИ (SKILL.md)</text>
+  <line x1="40" y1="144" x2="720" y2="144" stroke="#ddd" stroke-width="1"/>
+
+  <!-- reverse-skill-router -->
+  <rect x="40" y="152" width="200" height="52" rx="4" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.2" filter="url(#sh)"/>
+  <text x="52" y="170" font-size="11" font-weight="600" fill="#166534">reverse-skill-router</text>
+  <text x="52" y="186" font-size="9" fill="#555">Выбор модуля по задаче</text>
+
+  <!-- case-review -->
+  <rect x="260" y="152" width="200" height="52" rx="4" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.2" filter="url(#sh)"/>
+  <text x="272" y="170" font-size="11" font-weight="600" fill="#166534">case-review</text>
+  <text x="272" y="186" font-size="9" fill="#555">Проверка Evidence графа</text>
+
+  <!-- case-review extras -->
+  <rect x="480" y="152" width="200" height="52" rx="4" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.2" filter="url(#sh)"/>
+  <text x="492" y="170" font-size="11" font-weight="600" fill="#166534">scripts/ + example/</text>
+  <text x="492" y="186" font-size="9" fill="#555">review_case.py + учебный кейс</text>
+
+  <!-- arrows from skills -->
+  <line x1="140" y1="114" x2="140" y2="152" stroke="#16a34a" stroke-width="1.2" marker-end="url(#a2)"/>
+  <line x1="360" y1="114" x2="360" y2="152" stroke="#16a34a" stroke-width="1.2" marker-end="url(#a2)"/>
+  <line x1="580" y1="114" x2="580" y2="152" stroke="#16a34a" stroke-width="1.2" marker-end="url(#a2)"/>
+
+  <!-- ── TOOLS LAYER ── -->
+  <text x="40" y="232" font-size="10" font-weight="600" fill="#555" letter-spacing="0.5">ИНСТРУМЕНТЫ</text>
+  <line x1="40" y1="236" x2="720" y2="236" stroke="#ddd" stroke-width="1"/>
+
+  <!-- build_package -->
+  <rect x="40" y="244" width="140" height="44" rx="4" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1" filter="url(#sh)"/>
+  <text x="52" y="261" font-size="10" font-weight="600" fill="#5b21b6">build_package.py</text>
+  <text x="52" y="277" font-size="9" fill="#555">Сборка ZIP, обновление SHA-256</text>
+
+  <!-- verify_package -->
+  <rect x="200" y="244" width="160" height="44" rx="4" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1" filter="url(#sh)"/>
+  <text x="212" y="261" font-size="10" font-weight="600" fill="#5b21b6">verify_package.py</text>
+  <text x="212" y="277" font-size="9" fill="#555">Проверка ZIP, патча, ссылок, SKILL.md</text>
+
+  <!-- review_case -->
+  <rect x="380" y="244" width="160" height="44" rx="4" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1" filter="url(#sh)"/>
+  <text x="392" y="261" font-size="10" font-weight="600" fill="#5b21b6">review_case.py</text>
+  <text x="392" y="277" font-size="9" fill="#555">Валидация Evidence/Finding/Path графа</text>
+
+  <!-- tests -->
+  <rect x="560" y="244" width="120" height="44" rx="4" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1" filter="url(#sh)"/>
+  <text x="572" y="261" font-size="10" font-weight="600" fill="#5b21b6">tests/</text>
+  <text x="572" y="277" font-size="9" fill="#555">Регрессия, интеграция</text>
+
+  <!-- arrows tools -->
+  <line x1="360" y1="204" x2="110" y2="244" stroke="#7c3aed" stroke-width="1" marker-end="url(#a3)"/>
+  <line x1="360" y1="204" x2="280" y2="244" stroke="#7c3aed" stroke-width="1" marker-end="url(#a3)"/>
+  <line x1="360" y1="204" x2="460" y2="244" stroke="#7c3aed" stroke-width="1" marker-end="url(#a3)"/>
+  <line x1="580" y1="204" x2="620" y2="244" stroke="#7c3aed" stroke-width="1" marker-end="url(#a3)"/>
+
+  <!-- ── ARTIFACTS LAYER ── -->
+  <text x="40" y="320" font-size="10" font-weight="600" fill="#555" letter-spacing="0.5">АРТЕФАКТЫ</text>
+  <line x1="40" y1="324" x2="720" y2="324" stroke="#ddd" stroke-width="1"/>
+
+  <rect x="40" y="332" width="100" height="36" rx="3" fill="#fff" stroke="#aaa" stroke-width="0.8"/>
+  <text x="90" y="349" text-anchor="middle" font-size="10" fill="#333">README.md</text>
+  <text x="90" y="363" text-anchor="middle" font-size="9" fill="#888">SHA-256 вшит</text>
+
+  <rect x="155" y="332" width="100" height="36" rx="3" fill="#fff" stroke="#aaa" stroke-width="0.8"/>
+  <text x="205" y="349" text-anchor="middle" font-size="10" fill="#333">reverse-skill.zip</text>
+  <text x="205" y="363" text-anchor="middle" font-size="9" fill="#888">ZIP_STORED</text>
+
+  <rect x="270" y="332" width="110" height="36" rx="3" fill="#fff" stroke="#aaa" stroke-width="0.8"/>
+  <text x="325" y="349" text-anchor="middle" font-size="10" fill="#333">reverse-skill.patch</text>
+  <text x="325" y="363" text-anchor="middle" font-size="9" fill="#888">b972ad0e</text>
+
+  <rect x="395" y="332" width="100" height="36" rx="3" fill="#fff" stroke="#aaa" stroke-width="0.8"/>
+  <text x="445" y="349" text-anchor="middle" font-size="10" fill="#333">.github/workflows/</text>
+  <text x="445" y="363" text-anchor="middle" font-size="9" fill="#888">Ubuntu + Windows</text>
+
+  <!-- arrows artifacts -->
+  <line x1="110" y1="288" x2="90" y2="332" stroke="#888" stroke-width="0.8" marker-end="url(#a1)"/>
+  <line x1="280" y1="288" x2="205" y2="332" stroke="#888" stroke-width="0.8" marker-end="url(#a1)"/>
+  <line x1="460" y1="288" x2="325" y2="332" stroke="#888" stroke-width="0.8" marker-end="url(#a1)"/>
+  <line x1="620" y1="288" x2="445" y2="332" stroke="#888" stroke-width="0.8" marker-end="url(#a1)"/>
+
+  <!-- CI badge -->
+  <rect x="540" y="62" width="200" height="44" rx="4" fill="#fff" stroke="#aaa" stroke-width="0.8" stroke-dasharray="3,2" filter="url(#sh)"/>
+  <text x="640" y="78" text-anchor="middle" font-size="10" font-weight="600" fill="#333">GitHub Actions CI</text>
+  <text x="640" y="94" text-anchor="middle" font-size="9" fill="#666">verify + rebuild + upstream</text>
+  <line x1="640" y1="106" x2="640" y2="152" stroke="#888" stroke-width="0.8" stroke-dasharray="3,2" marker-end="url(#a1)"/>
+
+  <!-- Note -->
+  <text x="40" y="375" font-size="9" fill="#888">CI проверяет: пакет → rebuild → diff, upstream patch apply, синхронизацию review_case.py.</text>
+</svg>
